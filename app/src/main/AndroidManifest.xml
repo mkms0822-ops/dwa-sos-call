@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="net.bousai0111.soscall"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+
+    <!-- 監視パネルへ合図を送るため -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 電話帳の人かどうかを、念のため端末の中で確かめるため（許可しなくても動きます） -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <application
+        android:label="電話の見守り"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:supportsRtl="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 監視パネルのQRコードから開いて、送り先を受け取る：dwasoscall://pair?t=合図の名前 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dwasoscall" android:host="pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- 着信の確認（迷惑電話対策アプリと同じ、Androidの正式なしくみ）。電話をつなぐ・切るなどはせず、合図を送るだけ -->
+        <service
+            android:name=".CallWatch"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
