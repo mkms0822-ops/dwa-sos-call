@@ -11,7 +11,7 @@ M=app/src/main; O=build; rm -rf "$O"; mkdir -p "$O/gen" "$O/classes"
 "$BT/aapt2" link -I "$JAR" --manifest "$M/AndroidManifest.xml" -o "$O/base.apk" --java "$O/gen" "$O/res.zip" --auto-add-overlay
 javac --release 8 -encoding UTF-8 -nowarn -classpath "$JAR" -d "$O/classes" $(find "$M/java" "$O/gen" -name '*.java')
 (cd "$O/classes" && jar cf ../classes.jar .)
-"$BT/d8" --release --min-api 29 --lib "$JAR" --output "$O" "$O/classes.jar"
+"$BT/d8" --release --min-api 24 --lib "$JAR" --output "$O" "$O/classes.jar"
 cp "$O/base.apk" "$O/unaligned.apk"; (cd "$O" && zip -q -j unaligned.apk classes.dex)
 "$BT/zipalign" -f -p 4 "$O/unaligned.apk" "$O/aligned.apk"
 if [ -n "${KEYSTORE:-}" ]; then

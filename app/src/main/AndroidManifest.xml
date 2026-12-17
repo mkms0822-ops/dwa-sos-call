@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="net.bousai0111.soscall"
-    android:versionCode="2"
-    android:versionName="1.0.1">
+    android:versionCode="3"
+    android:versionName="1.1">
 
-    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <!-- 監視パネルへ合図を送るため -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 電話帳の人かどうかを、念のため端末の中で確かめるため（許可しなくても動きます） -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Android 9 以前：着信と番号を知るため（Android 10 以降は「迷惑電話アプリ」のしくみを使うので不要） -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
 
     <application
         android:label="電話の見守り"
@@ -44,5 +47,11 @@
                 <action android:name="android.telecom.CallScreeningService" />
             </intent-filter>
         </service>
+        <!-- Android 9 以前、または「迷惑電話アプリ」に選ばれていないとき：電話の状態（着信）を受け取る -->
+        <receiver android:name=".PhoneState" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -12,6 +12,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -94,7 +95,8 @@ public class MainActivity extends Activity {
 
         LinearLayout c1 = card(root, "① 着信の見守りを許可する");
         st1 = text(c1, "", 18, true, Color.BLACK);
-        text(c1, "「迷惑電話を見分けるアプリ」として選ぶと、電話帳にない番号からの着信に気づけます。電話をつないだり切ったりはしません。", 15, false, 0xFF546E7A);
+        text(c1, NEW ? "「迷惑電話を見分けるアプリ」として選ぶと、電話帳にない番号からの着信に気づけます。電話をつないだり切ったりはしません。"
+                     : "「電話」「通話履歴」「連絡先」を許可すると、着信とかけてきた番号に気づけます。電話帳の人からの電話では知らせません。電話をつないだり切ったりはしません。", 15, false, 0xFF546E7A);
         b1 = button(c1, "許可する", 0xFF1565C0);
         b1.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { askRole(); } });
 
@@ -153,12 +155,26 @@ public class MainActivity extends Activity {
     }
 
     // ---------- 操作 ----------
+    /** Android 10 以降は「迷惑電話アプリ」のしくみ、9 以前は電話の許可 */
+    private static final boolean NEW = Build.VERSION.SDK_INT >= 29;
+    private static final String[] OLD_PERMS = { Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS };
+
     private boolean roleHeld() {
-        try { RoleManager rm = getSystemService(RoleManager.class); return rm != null && rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING); }
-        catch (Exception e) { return false; }
+        if (!NEW) { for (String p : OLD_PERMS) if (!Watch.granted(this, p)) return false; return true; }
+        return Watch.roleHeld(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        refresh();
+        if (req == REQ_ROLE && !roleHeld()) new AlertDialog.Builder(this).setTitle("許可されていないものがあります")
+            .setMessage("「設定」→「アプリ」→「電話の見守り」→「権限（許可）」で、「電話」「通話履歴」「連絡先」を許可してください。")
+            .setPositiveButton("OK", null).show();
     }
 
     private void askRole() {
+        if (!NEW) { requestPermissions(OLD_PERMS, REQ_ROLE); return; }
         try {
             RoleManager rm = getSystemService(RoleManager.class);
             if (rm == null || !rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) { toast("このスマホでは使えません"); return; }
