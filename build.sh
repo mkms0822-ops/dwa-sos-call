@@ -15,7 +15,7 @@ javac --release 8 -encoding UTF-8 -nowarn -classpath "$JAR" -d "$O/classes" $(fi
 cp "$O/base.apk" "$O/unaligned.apk"; (cd "$O" && zip -q -j unaligned.apk classes.dex)
 "$BT/zipalign" -f -p 4 "$O/unaligned.apk" "$O/aligned.apk"
 if [ -n "${KEYSTORE:-}" ]; then
-  "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "env:KS_PASS" --ks-key-alias "${KEY_ALIAS:-soscall}" --out "$O/dwa-sos-call.apk" "$O/aligned.apk"
+  "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 24 --ks "$KEYSTORE" --ks-pass "env:KS_PASS" --ks-key-alias "${KEY_ALIAS:-soscall}" --out "$O/dwa-sos-call.apk" "$O/aligned.apk"
   "$BT/apksigner" verify "$O/dwa-sos-call.apk" && echo "OK: $O/dwa-sos-call.apk"
 else
   cp "$O/aligned.apk" "$O/dwa-sos-call-unsigned.apk"; echo "署名なし: $O/dwa-sos-call-unsigned.apk"
