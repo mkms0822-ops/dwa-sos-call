@@ -23,9 +23,14 @@ Android のスマホに **電話帳にない番号** から電話がかかって
   - `Prefs.java` … 設定の保存、送り先の読み取り
 - `build.sh` … Gradle を使わず Android SDK の道具（aapt2 / javac / d8 / zipalign / apksigner）だけで組み立てる
 
+## 2つの版
+- **直接配る版**（`AndroidManifest.xml`）：Android 7 以降。Android 9 以前は電話・通話履歴・連絡先の許可で着信を受け取ります。
+- **Google Play 版**（`AndroidManifest.play.xml`）：Android 10 以降。権限はインターネットだけで、着信は「迷惑電話アプリ」のしくみ（CallScreeningService）だけで受け取ります。targetSdk 36。
+
 ## 組み立て
 ```sh
-export ANDROID_HOME=/path/to/android-sdk   # platforms;android-34, build-tools;35.0.0
-KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=soscall ./build.sh
+export ANDROID_HOME=/path/to/android-sdk   # platforms;android-34, android-36, build-tools;35.0.0
+KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=soscall ./build.sh                       # 直接配る版（APK）
+KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=soscall BUNDLETOOL=bundletool-all.jar VARIANT=play ./build.sh   # Play 版（AAB）
 ```
 署名の鍵はリポジトリに入れていません。

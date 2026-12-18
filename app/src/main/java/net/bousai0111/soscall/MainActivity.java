@@ -87,7 +87,9 @@ public class MainActivity extends Activity {
 
     private void build() {
         ScrollView sv = new ScrollView(this); sv.setBackgroundColor(0xFFF1F4F8);
-        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(16), dp(20), dp(16), dp(40));
+        final LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(16), dp(20), dp(16), dp(40));
+        // 画面の端（時計や戻るボタンの帯）に文字が重ならないように、帯の高さぶん余白をとる
+        sv.setOnApplyWindowInsetsListener((v, ins) -> { root.setPadding(dp(16), dp(20) + ins.getSystemWindowInsetTop(), dp(16), dp(40) + ins.getSystemWindowInsetBottom()); return ins; });
         sv.addView(root);
 
         text(root, "📞 電話の見守り", 28, true, 0xFF0D1B2A);
@@ -119,8 +121,9 @@ public class MainActivity extends Activity {
 
         LinearLayout c4 = card(root, "そのほか");
         Button bc = button(c4, "電話帳の人を確実に外す（連絡先の許可）", 0xFF78909C);
+        if (isPlay()) bc.setVisibility(View.GONE);   // Play 版は Android が電話帳の人を外すので、連絡先の許可は使わない
         bc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, REQ_CONTACTS); } });
-        text(c4, "・Androidは、電話帳にない番号のときだけ、このアプリに知らせます。連絡先を許可すると、このアプリでも念のため確かめます。\n"
+        text(c4, "・Androidは、電話帳にない番号のときだけ、このアプリに知らせます。\n"
                 + "・送るのは「かけてきた番号」だけです。合図は運営者の通知サーバーを、保存しない設定（cache=no）で通り、そのときつながっている監視パネルにだけ届きます。番号や設定は、このスマホの中だけに保存します。\n"
                 + "・監視パネル側で「電話の見守り」がオンになっていないと、合図は届きません。\n"
                 + "・電池の最適化で止められないよう、「設定」→「アプリ」→「電話の見守り」→「電池」を「制限なし」にしておくと安心です。", 14, false, 0xFF546E7A);
@@ -226,6 +229,11 @@ public class MainActivity extends Activity {
                               : "インターネットにつながっているか確かめてください。（" + msg + "）")
                 .setPositiveButton("OK", null).show();
         }));
+    }
+
+    private boolean isPlay() {
+        try { Bundle m = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA).metaData; return m != null && m.getBoolean("play"); }
+        catch (Exception e) { return false; }
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
